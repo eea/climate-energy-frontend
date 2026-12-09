@@ -25,9 +25,14 @@ RUN cd /opt/frontend \
   && RAZZLE_API_PATH=VOLTO_API_PATH RAZZLE_INTERNAL_API_PATH=VOLTO_INTERNAL_API_PATH yarn \
   && RAZZLE_API_PATH=VOLTO_API_PATH RAZZLE_INTERNAL_API_PATH=VOLTO_INTERNAL_API_PATH yarn build \
   && rm -rf /home/node/.cache
+
+ENV NODE_ENV=production
+
 USER root
 
 EXPOSE 3000 3001 4000 4001
 
 ENTRYPOINT ["/opt/frontend/entrypoint-prod.sh"]
-CMD ["yarn", "start:prod"]
+# Start the server without yarn: the Corepack cache is removed above, so yarn
+# would be downloaded on every start and fail without internet access.
+CMD ["node", "build/server.js"]
